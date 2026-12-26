@@ -1,0 +1,36 @@
+name: CI & Wispbyte Bundle
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.12 & sync dependencies
+        run: uv sync --extra dev
+
+      - name: Lint with ruff
+        run: uv run ruff check .
+
+      - name: Run pytest suite
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET || 'ci-fallback-noir-secret-key' }}
+        run: uv run pytest -v
+
+      - name: Build Wispbyte upload ZIP
+        run: uv run python scripts/pack_wispbyte.py
+
+      - name: Upload Wispbyte ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doctorvash-wispbyte
+          path: dist/doctorvash-wispbyte.zip

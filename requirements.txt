@@ -1,0 +1,5 @@
+# Intentionally empty for Pterodactyl / Wispbyte compatibility:
+# Wispbyte's default `pip install --prefix .local -r requirements.txt` fails when `.local`
+# is read-only. Runtime dependencies in `requirements-runtime.txt` are installed automatically
+# by `bootstrap.py` into a writable `.pypackages` directory on startup.
+# Vercel uses `pyproject.toml` + `uv.lock` directly.
